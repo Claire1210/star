@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>两人话题盒</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__title">两人话题盒</div>
+          <div class="brand__subtitle" id="brandSubtitle">创造共同话题 · 记录情感瞬间</div>
+        </div>
+        <button class="ghost" id="btnQuickLogin" type="button" title="切换身份">身份</button>
+      </header>
+
+      <main class="main">
+        <section class="page page--active" id="pagePlay" aria-label="玩法">
+          <div class="panel">
+            <div class="panel__row panel__row--between">
+              <div class="panel__title">房间与筹码</div>
+              <button class="ghost" id="btnInvite" type="button">邀请链接</button>
+            </div>
+            <div class="panel__desc" id="roomLine">房间：—</div>
+            <div class="panel__row panel__row--between">
+              <div class="money">
+                <div class="money__k">当前筹码</div>
+                <div class="money__v" id="balanceText">—</div>
+              </div>
+              <div class="panel__row">
+                <button class="ghost" id="btnAddChips" type="button">补充筹码</button>
+                <button class="danger" id="btnResetChips" type="button">重置筹码</button>
+              </div>
+            </div>
+            <div class="hint" id="inviteHint">不做同步：链接用于让对方进入同一房间号。</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__row panel__row--between">
+              <div class="panel__title">随机提问</div>
+              <button class="primary" id="btnDrawQ" type="button">抽一题</button>
+            </div>
+            <div class="panel__desc">按标签筛选，抽到就聊一会儿。不保存记录。</div>
+            <div class="panel__row">
+              <div class="chips" id="tagChips"></div>
+            </div>
+            <div class="hint" id="qHint">点击“抽一题”，翻出一个共同话题。</div>
+          </div>
+
+          <div class="cardStage">
+            <div class="qcard" id="qCard" data-state="idle" role="button" tabindex="0" aria-label="问题卡片">
+              <div class="qcard__side qcard__front">
+                <div class="qcard__frontMark">抽一题</div>
+                <div class="qcard__frontSub">慢一点，说清楚</div>
+              </div>
+              <div class="qcard__side qcard__back">
+                <div class="qcard__tag" id="qTag">—</div>
+                <div class="qcard__question" id="qText">—</div>
+                <div class="qcard__meta" id="qMeta">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__row panel__row--between">
+              <div class="panel__title">赌局卡牌</div>
+              <div class="small muted">左右滑动切换玩法</div>
+            </div>
+          </div>
+
+          <div class="deck" id="gameDeck" aria-label="游戏卡牌轮播">
+            <article class="gcard gcard--dice" id="diceCard" data-state="front" aria-label="掷骰子下注">
+              <div class="gcard__side gcard__front">
+                <div class="gcard__head">
+                  <div class="gcard__title">掷骰子下注</div>
+                  <div class="gcard__sub">大小 / 点数</div>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <div class="field__label">玩法</div>
+                    <select class="input" id="diceMode">
+                      <option value="bigsmall">大小单双</option>
+                      <option value="point">点数</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <div class="field__label">下注</div>
+                    <input class="input" id="diceBet" inputmode="numeric" placeholder="例如：10" />
+                  </label>
+                </div>
+                <div class="grid2">
+                  <label class="field" id="dicePickBigSmall">
+                    <div class="field__label">选择</div>
+                    <select class="input" id="dicePickBS">
+                      <option value="big">大（4-6）</option>
+                      <option value="small">小（1-3）</option>
+                    </select>
+                  </label>
+                  <label class="field hidden" id="dicePickPoint">
+                    <div class="field__label">点数</div>
+                    <select class="input" id="dicePickP">
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="gcard__actions">
+                  <button class="primary" id="btnRollDice" type="button">掷骰并结算</button>
+                </div>
+                <div class="gcard__tip">结算后翻到背面看结果。</div>
+              </div>
+              <div class="gcard__side gcard__back">
+                <div class="gcard__head">
+                  <div class="gcard__title">掷骰结果</div>
+                  <div class="gcard__sub" id="diceBackMeta">—</div>
+                </div>
+                <div class="bigResult" id="diceBackResult">—</div>
+                <div class="gcard__actions gcard__actions--between">
+                  <button class="ghost" id="btnDiceBack" type="button">返回</button>
+                  <button class="primary" id="btnDiceAgain" type="button">再来一局</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="gcard gcard--cards" id="cardsCard" data-state="front" aria-label="抽牌比大小">
+              <div class="gcard__side gcard__front">
+                <div class="gcard__head">
+                  <div class="gcard__title">抽牌比大小</div>
+                  <div class="gcard__sub">A(1) - K(13)</div>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <div class="field__label">下注</div>
+                    <input class="input" id="cardBet" inputmode="numeric" placeholder="例如：20" />
+                  </label>
+                  <div class="field">
+                    <div class="field__label">平局规则</div>
+                    <div class="small muted">平局不输不赢</div>
+                  </div>
+                </div>
+                <div class="gcard__actions">
+                  <button class="primary" id="btnDrawCards" type="button">抽牌并结算</button>
+                </div>
+                <div class="gcard__tip">对方牌由系统随机抽。</div>
+              </div>
+              <div class="gcard__side gcard__back">
+                <div class="gcard__head">
+                  <div class="gcard__title">抽牌结果</div>
+                  <div class="gcard__sub" id="cardBackMeta">—</div>
+                </div>
+                <div class="bigResult" id="cardBackResult">—</div>
+                <div class="gcard__actions gcard__actions--between">
+                  <button class="ghost" id="btnCardBack" type="button">返回</button>
+                  <button class="primary" id="btnCardAgain" type="button">再来一局</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="gcard gcard--sync" id="syncCard" data-state="front" aria-label="默契押注">
+              <div class="gcard__side gcard__front">
+                <div class="gcard__head">
+                  <div class="gcard__title">默契押注</div>
+                  <div class="gcard__sub">A / B 二选一，可改判</div>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <div class="field__label">类别</div>
+                    <select class="input" id="syncCat"></select>
+                  </label>
+                  <div class="field">
+                    <div class="field__label">题目</div>
+                    <div class="small muted" id="syncQLine">—</div>
+                  </div>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <div class="field__label">我选</div>
+                    <select class="input" id="syncMinePick">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <div class="field__label">对方选</div>
+                    <select class="input" id="syncTheirPick">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid2">
+                  <label class="field">
+                    <div class="field__label">押注</div>
+                    <select class="input" id="syncPick">
+                      <option value="yes">会一致</option>
+                      <option value="no">不会一致</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <div class="field__label">下注</div>
+                    <input class="input" id="syncBet" inputmode="numeric" placeholder="例如：15" />
+                  </label>
+                </div>
+                <div class="gcard__actions gcard__actions--between">
+                  <div class="panel__row">
+                    <button class="ghost" id="btnSyncNextQ" type="button">换一题</button>
+                    <button class="ghost" id="btnSyncJudgeAuto" type="button">自动判定</button>
+                    <button class="ghost" id="btnSyncFlipJudge" type="button">改判</button>
+                  </div>
+                  <button class="primary" id="btnSyncSettle" type="button">结算</button>
+                </div>
+                <div class="small" id="syncJudgeLine">判定：—</div>
+              </div>
+              <div class="gcard__side gcard__back">
+                <div class="gcard__head">
+                  <div class="gcard__title">默契结果</div>
+                  <div class="gcard__sub" id="syncBackMeta">—</div>
+                </div>
+                <div class="bigResult" id="syncBackResult">—</div>
+                <div class="gcard__actions gcard__actions--between">
+                  <button class="ghost" id="btnSyncBack" type="button">返回</button>
+                  <button class="primary" id="btnSyncAgain" type="button">再来一局</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="pageHistory" aria-label="战绩">
+          <div class="panel">
+            <div class="panel__row panel__row--between">
+              <div class="panel__title">战绩</div>
+              <div class="panel__row">
+                <button class="ghost" id="btnExport" type="button">导出</button>
+                <label class="ghost ghost--file" for="importFile">导入</label>
+                <input id="importFile" class="file" type="file" accept="application/json" />
+              </div>
+            </div>
+            <div class="panel__desc">只记录本机的回合明细与筹码变化。</div>
+          </div>
+
+          <div class="list" id="hisList"></div>
+          <div class="empty" id="hisEmpty">还没有战绩。先玩一局吧。</div>
+        </section>
+
+        <section class="page" id="pageSettings" aria-label="设置">
+          <div class="panel">
+            <div class="panel__title">设置</div>
+            <div class="panel__desc">离线单端：不做同步，数据只保存在本机。</div>
+
+            <div class="kv">
+              <div class="kv__k">身份类型</div>
+              <div class="kv__v" id="setIdType">—</div>
+            </div>
+            <div class="kv">
+              <div class="kv__k">昵称</div>
+              <div class="kv__v" id="setNickname">—</div>
+            </div>
+            <div class="kv">
+              <div class="kv__k">房间号</div>
+              <div class="kv__v" id="setRoom">—</div>
+            </div>
+            <div class="kv">
+              <div class="kv__k">筹码</div>
+              <div class="kv__v" id="setBalance">—</div>
+            </div>
+            <div class="kv">
+              <div class="kv__k">战绩条数</div>
+              <div class="kv__v" id="setRounds">—</div>
+            </div>
+
+            <div class="panel__row">
+              <button class="ghost" id="btnRename" type="button">修改昵称</button>
+              <button class="danger" id="btnReset" type="button">清空本机数据</button>
+            </div>
+            <div class="small muted" id="setTip">后续接入后端/小程序时，会把这些数据结构迁移到云端。</div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar" aria-label="底部导航">
+        <button class="tab tab--active" data-tab="play" type="button">
+          <div class="tab__t">玩法</div>
+        </button>
+        <button class="tab" data-tab="history" type="button">
+          <div class="tab__t">战绩</div>
+        </button>
+        <button class="tab" data-tab="settings" type="button">
+          <div class="tab__t">设置</div>
+        </button>
+      </nav>
+    </div>
+
+    <div class="modal" id="loginModal" aria-hidden="true">
+      <div class="modal__mask" id="loginMask"></div>
+      <div class="modal__panel" role="dialog" aria-modal="true" aria-label="身份信息">
+        <div class="modal__title">选择身份</div>
+        <div class="modal__desc">离线版仅做身份标记，不做真实验证。</div>
+
+        <div class="seg" id="idTypeSeg">
+          <button class="seg__btn seg__btn--active" data-value="phone" type="button">手机号</button>
+          <button class="seg__btn" data-value="wechat" type="button">微信</button>
+        </div>
+
+        <label class="field">
+          <div class="field__label">昵称</div>
+          <input class="input" id="nicknameInput" maxlength="20" placeholder="例如：小鹿 / 阿远" />
+        </label>
+
+        <div class="modal__row">
+          <button class="ghost" id="btnSkipLogin" type="button">稍后再说</button>
+          <button class="primary" id="btnSaveLogin" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
