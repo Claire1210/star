@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>两人话题盒</title>
+    <title>话题&小游戏盒</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div class="app" id="app">
       <header class="topbar">
         <div class="brand">
-          <div class="brand__title">两人话题盒</div>
-          <div class="brand__subtitle" id="brandSubtitle">创造共同话题 · 记录情感瞬间</div>
+          <div class="brand__title">话题&小游戏盒</div>
+          <div class="brand__subtitle" id="brandSubtitle">随时开玩 · 轻松聊天 · 可爱记录</div>
         </div>
         <button class="ghost" id="btnQuickLogin" type="button" title="切换身份">身份</button>
       </header>
@@ -21,20 +21,10 @@
         <section class="page page--active" id="pagePlay" aria-label="玩法">
           <div class="panel">
             <div class="panel__row panel__row--between">
-              <div class="panel__title">房间与筹码</div>
+              <div class="panel__title">房间</div>
               <button class="ghost" id="btnInvite" type="button">邀请链接</button>
             </div>
             <div class="panel__desc" id="roomLine">房间：—</div>
-            <div class="panel__row panel__row--between">
-              <div class="money">
-                <div class="money__k">当前筹码</div>
-                <div class="money__v" id="balanceText">—</div>
-              </div>
-              <div class="panel__row">
-                <button class="ghost" id="btnAddChips" type="button">补充筹码</button>
-                <button class="danger" id="btnResetChips" type="button">重置筹码</button>
-              </div>
-            </div>
             <div class="hint" id="inviteHint">不做同步：链接用于让对方进入同一房间号。</div>
           </div>
 
@@ -42,6 +32,13 @@
             <div class="panel__row panel__row--between">
               <div class="panel__title">随机提问</div>
               <button class="primary" id="btnDrawQ" type="button">抽一题</button>
+            </div>
+            <div class="panel__row panel__row--between">
+              <div class="seg seg--small" id="qModeSeg" aria-label="提问模式">
+                <button class="seg__btn seg__btn--active" data-value="talk" type="button">随机提问</button>
+                <button class="seg__btn" data-value="truth" type="button">真心话</button>
+                <button class="seg__btn" data-value="dare" type="button">大冒险</button>
+              </div>
             </div>
             <div class="panel__desc">按标签筛选，抽到就聊一会儿。不保存记录。</div>
             <div class="panel__row">
@@ -60,6 +57,8 @@
                 <div class="qcard__tag" id="qTag">—</div>
                 <div class="qcard__question" id="qText">—</div>
                 <div class="qcard__meta" id="qMeta">—</div>
+                <div class="qcard__washi" aria-hidden="true"></div>
+                <div class="qcard__pin" aria-hidden="true"></div>
               </div>
             </div>
           </div>
@@ -72,49 +71,70 @@
           </div>
 
           <div class="deck" id="gameDeck" aria-label="游戏卡牌轮播">
+            <article class="gcard gcard--rps" id="rpsCard" data-state="front" aria-label="剪刀石头布">
+              <div class="gcard__side gcard__front">
+                <div class="gcard__head">
+                  <div class="gcard__title">剪刀石头布</div>
+                  <div class="gcard__sub">点一下开始，自动出拳并播放动画</div>
+                </div>
+                <div class="rpsStage" id="rpsStage">
+                  <div class="rpsHands" aria-hidden="true">
+                    <div class="rpsHand">
+                      <div class="rpsHand__label">我</div>
+                      <div class="rpsHand__icon" id="rpsMyIcon">—</div>
+                    </div>
+                    <div class="rpsHand">
+                      <div class="rpsHand__label">对方</div>
+                      <div class="rpsHand__icon" id="rpsTheirIcon">—</div>
+                    </div>
+                  </div>
+                  <div class="rpsChoices" aria-hidden="true">
+                    <div class="rpsShake" id="rpsShakeMy">🤜</div>
+                    <div class="rpsCenterBurst" id="rpsCenterBurst"></div>
+                    <div class="rpsShake" id="rpsShakeTheir">🤛</div>
+                  </div>
+                </div>
+                <div class="gcard__actions">
+                  <button class="primary" id="btnRpsRandom" type="button">开始动画</button>
+                </div>
+                <div class="bigResult bigResult--inline" id="rpsInlineResult">结果会显示在这里</div>
+                <div class="gcard__tip" id="rpsTip">点击开始后自动摇拳，结束直接展示结果。</div>
+              </div>
+              <div class="gcard__side gcard__back">
+                <div class="gcard__head">
+                  <div class="gcard__title">已记录</div>
+                  <div class="gcard__sub" id="rpsBackMeta">—</div>
+                </div>
+                <div class="bigResult" id="rpsBackResult">—</div>
+                <div class="gcard__actions gcard__actions--between">
+                  <button class="ghost" id="btnRpsBack" type="button">返回</button>
+                  <button class="primary" id="btnRpsAgain" type="button">再来一局</button>
+                </div>
+              </div>
+            </article>
             <article class="gcard gcard--dice" id="diceCard" data-state="front" aria-label="掷骰子下注">
               <div class="gcard__side gcard__front">
                 <div class="gcard__head">
-                  <div class="gcard__title">掷骰子下注</div>
-                  <div class="gcard__sub">大小 / 点数</div>
+                  <div class="gcard__title">掷骰子</div>
+                  <div class="gcard__sub">点一下抛出骰子</div>
                 </div>
-                <div class="grid2">
-                  <label class="field">
-                    <div class="field__label">玩法</div>
-                    <select class="input" id="diceMode">
-                      <option value="bigsmall">大小单双</option>
-                      <option value="point">点数</option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <div class="field__label">下注</div>
-                    <input class="input" id="diceBet" inputmode="numeric" placeholder="例如：10" />
-                  </label>
-                </div>
-                <div class="grid2">
-                  <label class="field" id="dicePickBigSmall">
-                    <div class="field__label">选择</div>
-                    <select class="input" id="dicePickBS">
-                      <option value="big">大（4-6）</option>
-                      <option value="small">小（1-3）</option>
-                    </select>
-                  </label>
-                  <label class="field hidden" id="dicePickPoint">
-                    <div class="field__label">点数</div>
-                    <select class="input" id="dicePickP">
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
-                      <option value="4">4</option>
-                      <option value="5">5</option>
-                      <option value="6">6</option>
-                    </select>
-                  </label>
+                <div class="diceStage" id="diceStage" role="button" tabindex="0" aria-label="抛骰子">
+                  <div class="dice" id="dice" data-face="1" aria-hidden="true">
+                    <div class="dice__face dice__face--1"><span class="pip c"></span></div>
+                    <div class="dice__face dice__face--2"><span class="pip tl"></span><span class="pip br"></span></div>
+                    <div class="dice__face dice__face--3"><span class="pip tl"></span><span class="pip c"></span><span class="pip br"></span></div>
+                    <div class="dice__face dice__face--4"><span class="pip tl"></span><span class="pip tr"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                    <div class="dice__face dice__face--5"><span class="pip tl"></span><span class="pip tr"></span><span class="pip c"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                    <div class="dice__face dice__face--6">
+                      <span class="pip tl"></span><span class="pip tr"></span><span class="pip ml"></span><span class="pip mr"></span><span class="pip bl"></span><span class="pip br"></span>
+                    </div>
+                  </div>
                 </div>
                 <div class="gcard__actions">
-                  <button class="primary" id="btnRollDice" type="button">掷骰并结算</button>
+                  <button class="primary" id="btnRollDice" type="button">抛骰子</button>
                 </div>
-                <div class="gcard__tip">结算后翻到背面看结果。</div>
+                <div class="bigResult bigResult--inline" id="diceInlineResult">点数会显示在这里</div>
+                <div class="gcard__tip">抛掷结束后会定格点数。</div>
               </div>
               <div class="gcard__side gcard__back">
                 <div class="gcard__head">
@@ -124,7 +144,7 @@
                 <div class="bigResult" id="diceBackResult">—</div>
                 <div class="gcard__actions gcard__actions--between">
                   <button class="ghost" id="btnDiceBack" type="button">返回</button>
-                  <button class="primary" id="btnDiceAgain" type="button">再来一局</button>
+                  <button class="primary" id="btnDiceAgain" type="button">再抛一次</button>
                 </div>
               </div>
             </article>
@@ -133,22 +153,36 @@
               <div class="gcard__side gcard__front">
                 <div class="gcard__head">
                   <div class="gcard__title">抽牌比大小</div>
-                  <div class="gcard__sub">A(1) - K(13)</div>
+                  <div class="gcard__sub">点一下发牌，直接翻开两张牌</div>
                 </div>
-                <div class="grid2">
-                  <label class="field">
-                    <div class="field__label">下注</div>
-                    <input class="input" id="cardBet" inputmode="numeric" placeholder="例如：20" />
-                  </label>
-                  <div class="field">
-                    <div class="field__label">平局规则</div>
-                    <div class="small muted">平局不输不赢</div>
+                <div class="cardStage2">
+                  <div class="pile" id="cardPile" aria-hidden="true"></div>
+                  <div class="hand" id="cardHand">
+                    <div class="pcard pcard--down" id="myCard" role="button" tabindex="0" aria-label="我的牌">
+                      <div class="pcard__inner">
+                        <div class="pcard__front"></div>
+                        <div class="pcard__back">
+                          <div class="pcard__rank" id="myRank">—</div>
+                          <div class="pcard__suit" id="mySuit">—</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="pcard pcard--down" id="theirCard" role="button" tabindex="0" aria-label="对方的牌">
+                      <div class="pcard__inner">
+                        <div class="pcard__front"></div>
+                        <div class="pcard__back">
+                          <div class="pcard__rank" id="theirRank">—</div>
+                          <div class="pcard__suit" id="theirSuit">—</div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="gcard__actions">
-                  <button class="primary" id="btnDrawCards" type="button">抽牌并结算</button>
+                  <button class="primary" id="btnDealCards" type="button">发两张牌</button>
                 </div>
-                <div class="gcard__tip">对方牌由系统随机抽。</div>
+                <div class="gcard__tip">默认不显示结果；发牌后直接看到两张牌，自行判断大小。</div>
+                <div class="betSticker" id="betSticker">今日赌注：—</div>
               </div>
               <div class="gcard__side gcard__back">
                 <div class="gcard__head">
@@ -180,47 +214,28 @@
                   </div>
                 </div>
                 <div class="grid2">
-                  <label class="field">
-                    <div class="field__label">我选</div>
-                    <select class="input" id="syncMinePick">
-                      <option value="A">A</option>
-                      <option value="B">B</option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <div class="field__label">对方选</div>
-                    <select class="input" id="syncTheirPick">
-                      <option value="A">A</option>
-                      <option value="B">B</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="grid2">
-                  <label class="field">
-                    <div class="field__label">押注</div>
-                    <select class="input" id="syncPick">
-                      <option value="yes">会一致</option>
-                      <option value="no">不会一致</option>
-                    </select>
-                  </label>
-                  <label class="field">
-                    <div class="field__label">下注</div>
-                    <input class="input" id="syncBet" inputmode="numeric" placeholder="例如：15" />
-                  </label>
+                  <div class="choiceWrap">
+                    <button class="choice choice--a" id="btnPickA" type="button">
+                      <div class="choice__k">A 选项</div>
+                      <div class="choice__v" id="syncA">—</div>
+                    </button>
+                    <button class="choice choice--b" id="btnPickB" type="button">
+                      <div class="choice__k">B 选项</div>
+                      <div class="choice__v" id="syncB">—</div>
+                    </button>
+                  </div>
                 </div>
                 <div class="gcard__actions gcard__actions--between">
                   <div class="panel__row">
                     <button class="ghost" id="btnSyncNextQ" type="button">换一题</button>
-                    <button class="ghost" id="btnSyncJudgeAuto" type="button">自动判定</button>
-                    <button class="ghost" id="btnSyncFlipJudge" type="button">改判</button>
                   </div>
-                  <button class="primary" id="btnSyncSettle" type="button">结算</button>
+                  <button class="primary" id="btnSyncSave" type="button">记录选择</button>
                 </div>
-                <div class="small" id="syncJudgeLine">判定：—</div>
+                <div class="small" id="syncPickLine">已选：—</div>
               </div>
               <div class="gcard__side gcard__back">
                 <div class="gcard__head">
-                  <div class="gcard__title">默契结果</div>
+                  <div class="gcard__title">已记录</div>
                   <div class="gcard__sub" id="syncBackMeta">—</div>
                 </div>
                 <div class="bigResult" id="syncBackResult">—</div>
@@ -243,7 +258,7 @@
                 <input id="importFile" class="file" type="file" accept="application/json" />
               </div>
             </div>
-            <div class="panel__desc">只记录本机的回合明细与筹码变化。</div>
+            <div class="panel__desc">只记录本机的抽骰、抽牌与 A/B 选择。</div>
           </div>
 
           <div class="list" id="hisList"></div>
@@ -266,10 +281,6 @@
             <div class="kv">
               <div class="kv__k">房间号</div>
               <div class="kv__v" id="setRoom">—</div>
-            </div>
-            <div class="kv">
-              <div class="kv__k">筹码</div>
-              <div class="kv__v" id="setBalance">—</div>
             </div>
             <div class="kv">
               <div class="kv__k">战绩条数</div>
